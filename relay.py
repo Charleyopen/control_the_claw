@@ -20,6 +20,42 @@ RECORD_SECONDS = int(os.environ.get("RELAY_RECORD_SECONDS", "6"))
 SAMPLE_RATE = 16000  # 语音识别常用 16k
 
 
+def get_default_input_device_name() -> str:
+    """获取系统当前默认麦克风设备名称，供 GUI 显示。"""
+    try:
+        dev = sd.query_devices(kind="input")
+        return dev.get("name", "未知设备") if isinstance(dev, dict) else "未知设备"
+    except Exception:
+        return "无法获取"
+
+
+def check_openclaw_status() -> tuple[str, bool]:
+    """
+    检查 OpenClaw 是否可用。返回 (状态描述, 是否可用)。
+    """
+    if OPENCLAW_TOKEN and OPENCLAW_GATEWAY:
+        try:
+            base = OPENCLAW_GATEWAY.rstrip("/").split("/v1")[0] or OPENCLAW_GATEWAY.rstrip("/")
+            r = requests.get(base, timeout=3)
+            return ("已连接 (HTTP)", r.status_code < 500)
+        except requests.RequestException as e:
+            err = str(e).split(":")[-1].strip() if ":" in str(e) else str(e)
+            return (f"未连接: {err[:30]}", False)
+    try:
+        subprocess.run(
+            ["openclaw", "--version"],
+            capture_output=True,
+            timeout=5,
+        )
+        return ("已就绪 (CLI)", True)
+    except FileNotFoundError:
+        return ("未找到 openclaw 命令", False)
+    except subprocess.TimeoutExpired:
+        return ("超时", False)
+    except Exception as e:
+        return (f"异常: {e}", False)
+
+
 def record_audio(duration_sec: int, sample_rate: int) -> bytes:
     """从系统默认麦克风录制一段音频，返回 WAV 原始字节。"""
     channels = 1

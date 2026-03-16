@@ -21,6 +21,21 @@ cd bt-openclaw-relay
 python3 -m venv .venv
 source .venv/bin/activate   # Windows: .venv\Scripts\activate
 pip install -r requirements.txt
+```
+
+### 图形界面（推荐）
+
+```bash
+python relay_gui.py
+```
+
+- **状态区**：当前麦克风设备名称、OpenClaw 连接状态（就绪/未连接）、当前阶段（就绪 / 录音中 / 识别中 / 发送中 / 成功 / 失败）。
+- **设备传输与日志**：每次识别出的文字会以「设备传输: 「…」」显示；发送结果与错误会一并记录。
+- **开始录音**：点击后录满约 6 秒，自动识别并发送到 OpenClaw；可点「刷新状态」更新设备和 OpenClaw 状态。
+
+### 命令行
+
+```bash
 python relay.py
 ```
 
